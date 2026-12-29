@@ -1,1414 +1,267 @@
-/* =========================================================
-   RAHUL CYBERSECURITY PORTFOLIO
-   script.js
-========================================================= */
-
-"use strict";
-
-
-/* =========================================================
-   MOBILE NAVIGATION
-========================================================= */
-
-const menuButton = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".site-nav");
-
-if (menuButton && nav) {
-
-  menuButton.addEventListener("click", () => {
-
-    const isOpen = nav.classList.toggle("open");
-
-    menuButton.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
-
-  });
-
-
-  nav.querySelectorAll("a").forEach(link => {
-
-    link.addEventListener("click", () => {
-
-      nav.classList.remove("open");
-
-      menuButton.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-    });
-
-  });
-
-
-  document.addEventListener("click", event => {
-
-    const clickedInsideNav = nav.contains(event.target);
-    const clickedMenuButton = menuButton.contains(event.target);
-
-    if (
-      nav.classList.contains("open") &&
-      !clickedInsideNav &&
-      !clickedMenuButton
-    ) {
-
-      nav.classList.remove("open");
-
-      menuButton.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-    }
-
-  });
-
+const menu = document.querySelector('#menu');
+const nav = document.querySelector('nav');
+function toggle(open) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Close ×' : 'Menu ☰';
 }
-
-
-
-/* =========================================================
-   CURRENT YEAR
-========================================================= */
-
-const yearElement = document.getElementById("year");
-
-if (yearElement) {
-
-  yearElement.textContent =
-    new Date().getFullYear();
-
-}
-
-
-
-/* =========================================================
-   REDUCED MOTION
-========================================================= */
-
-const reducedMotion =
-  window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-
-
-/* =========================================================
-   SCROLL REVEAL
-========================================================= */
-
-const revealElements =
-  document.querySelectorAll(".reveal");
-
-
-if (reducedMotion) {
-
-  revealElements.forEach(element => {
-
-    element.classList.add("visible");
-
-  });
-
-} else {
-
-  const revealObserver =
-    new IntersectionObserver(
-
-      entries => {
-
-        entries.forEach(entry => {
-
-          if (!entry.isIntersecting) return;
-
-
-          entry.target.classList.add(
-            "visible"
-          );
-
-
-          revealObserver.unobserve(
-            entry.target
-          );
-
-        });
-
-      },
-
-      {
-        threshold: 0.12,
-        rootMargin: "0px 0px -35px 0px"
-      }
-
-    );
-
-
-  revealElements.forEach(element => {
-
-    revealObserver.observe(element);
-
-  });
-
-}
-
-
-
-/* =========================================================
-   HEADER SCROLL STATE
-========================================================= */
-
-const header =
-  document.querySelector(".site-header");
-
-
-const updateHeader = () => {
-
-  if (!header) return;
-
-
-  if (window.scrollY > 40) {
-
-    header.classList.add("scrolled");
-
-  } else {
-
-    header.classList.remove("scrolled");
-
+menu.onclick = () => toggle(!nav.classList.contains('open'));
+document.addEventListener('click', e => { if(!menu.contains(e.target)&&!e.target.closest("#arcade")) toggle(false); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && nav.classList.contains('open')) {
+    toggle(false);
+    menu.focus();
   }
-
-};
-
-
-updateHeader();
-
-
-window.addEventListener(
-  "scroll",
-  updateHeader,
-  { passive: true }
-);
-
-
-
-/* =========================================================
-   ACTIVE NAVIGATION LINK
-========================================================= */
-
-const sections =
-  document.querySelectorAll(
-    "main section[id]"
-  );
-
-const navLinks =
-  document.querySelectorAll(
-    ".site-nav a"
-  );
-
-
-if (sections.length && navLinks.length) {
-
-  const sectionObserver =
-    new IntersectionObserver(
-
-      entries => {
-
-        entries.forEach(entry => {
-
-          if (!entry.isIntersecting)
-            return;
-
-
-          const id =
-            entry.target.id;
-
-
-          navLinks.forEach(link => {
-
-            link.classList.remove(
-              "active"
-            );
-
-
-            if (
-              link.getAttribute("href") ===
-              `#${id}`
-            ) {
-
-              link.classList.add(
-                "active"
-              );
-
-            }
-
-          });
-
-        });
-
-      },
-
-      {
-        rootMargin:
-          "-35% 0px -55% 0px",
-
-        threshold: 0
-      }
-
-    );
-
-
-  sections.forEach(section => {
-
-    sectionObserver.observe(section);
-
-  });
-
-}
-
-
-
-/* =========================================================
-   GREEN MATRIX HERO ANIMATION
-========================================================= */
-
-const canvas =
-  document.getElementById(
-    "matrixCanvas"
-  );
-
-
-if (canvas && !reducedMotion) {
-
-  const ctx =
-    canvas.getContext("2d");
-
-
-  const matrixCharacters =
-
-    "01ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
-    "$#@%&+-<>[]{}" +
-    "アイウエオカキクケコ" +
-    "サシスセソタチツテト";
-
-
-  let fontSize = 15;
-
-  let drops = [];
-
-  let animationId = null;
-
-  let canvasWidth = 0;
-
-  let canvasHeight = 0;
-
-
-
-  /* -------------------------
-     RESIZE MATRIX
-  ------------------------- */
-
-  const resizeMatrix = () => {
-
-    const rect =
-      canvas.getBoundingClientRect();
-
-
-    const dpr =
-      Math.min(
-        window.devicePixelRatio || 1,
-        2
-      );
-
-
-    canvasWidth = rect.width;
-
-    canvasHeight = rect.height;
-
-
-    canvas.width =
-      Math.floor(
-        rect.width * dpr
-      );
-
-
-    canvas.height =
-      Math.floor(
-        rect.height * dpr
-      );
-
-
-    ctx.setTransform(
-      dpr,
-      0,
-      0,
-      dpr,
-      0,
-      0
-    );
-
-
-    const columns =
-      Math.ceil(
-        canvasWidth / fontSize
-      );
-
-
-    drops =
-      Array.from(
-
-        {
-          length: columns
-        },
-
-        () =>
-          Math.random() * -80
-
-      );
-
-  };
-
-
-
-  /* -------------------------
-     MATRIX DRAW
-  ------------------------- */
-
-  const drawMatrix = () => {
-
-    /*
-      White transparent fade instead
-      of black.
-
-      This produces green Matrix rain
-      suitable for the white theme.
-    */
-
-    ctx.fillStyle =
-      "rgba(248, 253, 249, 0.13)";
-
-
-    ctx.fillRect(
-      0,
-      0,
-      canvasWidth,
-      canvasHeight
-    );
-
-
-    ctx.font =
-      `${fontSize}px ui-monospace, ` +
-      `SFMono-Regular, Menlo, Consolas, monospace`;
-
-
-    ctx.textBaseline = "top";
-
-
-    for (
-      let i = 0;
-      i < drops.length;
-      i++
-    ) {
-
-      const character =
-        matrixCharacters[
-          Math.floor(
-            Math.random() *
-            matrixCharacters.length
-          )
-        ];
-
-
-      const x =
-        i * fontSize;
-
-
-      const y =
-        drops[i] * fontSize;
-
-
-
-      /*
-        Mostly soft green characters,
-        with occasional darker characters.
-      */
-
-      const bright =
-        Math.random() > 0.92;
-
-
-      if (bright) {
-
-        ctx.fillStyle =
-          "rgba(0, 185, 82, 0.78)";
-
-      } else {
-
-        const opacity =
-          0.16 +
-          Math.random() * 0.30;
-
-
-        ctx.fillStyle =
-          `rgba(0, 150, 70, ${opacity})`;
-
-      }
-
-
-      ctx.fillText(
-        character,
-        x,
-        y
-      );
-
-
-
-      /*
-        Restart individual stream
-      */
-
-      if (
-        y > canvasHeight &&
-        Math.random() > 0.976
-      ) {
-
-        drops[i] =
-          Math.random() * -30;
-
-      }
-
-
-      /*
-        Rain speed
-      */
-
-      drops[i] +=
-        0.42 +
-        Math.random() * 0.16;
-
-    }
-
-
-    animationId =
-      requestAnimationFrame(
-        drawMatrix
-      );
-
-  };
-
-
-
-  resizeMatrix();
-
-  drawMatrix();
-
-
-
-  /* -------------------------
-     RESPONSIVE MATRIX
-  ------------------------- */
-
-  let resizeTimer;
-
-
-  window.addEventListener(
-    "resize",
-
-    () => {
-
-      clearTimeout(
-        resizeTimer
-      );
-
-
-      resizeTimer =
-        setTimeout(
-          resizeMatrix,
-          120
-        );
-
-    },
-
-    {
-      passive: true
-    }
-
-  );
-
-
-
-  /* -------------------------
-     STOP MATRIX WHEN TAB
-     IS NOT ACTIVE
-  ------------------------- */
-
-  document.addEventListener(
-    "visibilitychange",
-
-    () => {
-
-      if (
-        document.hidden &&
-        animationId
-      ) {
-
-        cancelAnimationFrame(
-          animationId
-        );
-
-
-        animationId = null;
-
-      }
-
-      else if (
-        !document.hidden &&
-        !animationId
-      ) {
-
-        drawMatrix();
-
-      }
-
-    }
-
-  );
-
-}
-
-
-
-/* =========================================================
-   PROJECT DATA
-========================================================= */
-
-const projects = {
-
-
-  lab: {
-
-    title:
-      "Cybersecurity Home Lab + Network Discovery",
-
-    summary:
-      "An isolated cybersecurity lab designed to understand how systems communicate and how discovery and enumeration techniques work in practice.",
-
-    objective:
-      "Build an isolated Kali Linux, Ubuntu and Windows environment. Discover hosts, observe ARP communication, identify open ports, enumerate services, capture traffic and create a basic network map.",
-
-    evidence:
-      "Network architecture diagram, terminal screenshots, Nmap results, Wireshark captures, PCAP files, technical notes, GitHub README and a short research write-up.",
-
-    skills:
-      "Virtual networking, IP addressing, MAC addressing, ARP, TCP/IP, ports, services, Nmap, Wireshark and technical documentation.",
-
-    relevance:
-      "Creates the networking and enumeration foundation required for penetration testing, vulnerability assessment and technical troubleshooting."
-
-  },
-
-
-  linux: {
-
-    title:
-      "Linux Security + Hardening",
-
-    summary:
-      "A practical Linux security assessment focused on identifying weak configurations, improving the machine and verifying that the changes actually work.",
-
-    objective:
-      "Review users, groups, file permissions, running processes, services, SSH configuration and firewall rules. Identify weaknesses, harden the system and perform a structured retest.",
-
-    evidence:
-      "Before-and-after security checklist, terminal evidence, screenshots, configuration changes, remediation notes and a short Linux hardening report.",
-
-    skills:
-      "Linux administration, permissions, users and groups, SSH security, service management, firewall configuration, least privilege and system hardening.",
-
-    relevance:
-      "Useful for penetration testing, infrastructure reviews, Linux server assessments and remediation verification."
-
-  },
-
-
-  pcap: {
-
-    title:
-      "Network Traffic Investigation",
-
-    summary:
-      "A packet analysis project focused on understanding communication between systems and reconstructing network activity from captured traffic.",
-
-    objective:
-      "Inspect packet captures, identify communicating hosts, analyze protocols, reconstruct DNS and TCP activity and determine what happened during the captured session.",
-
-    evidence:
-      "Annotated PCAP files, Wireshark screenshots, filters used during analysis, packet-flow diagram, timeline and a short investigation report.",
-
-    skills:
-      "Wireshark, packet analysis, DNS, TCP, HTTP, network troubleshooting, traffic filtering and timeline reconstruction.",
-
-    relevance:
-      "Useful across penetration testing, network troubleshooting, incident investigation and security analysis."
-
-  },
-
-
-  va: {
-
-    title:
-      "Vulnerability Assessment + Manual Validation",
-
-    summary:
-      "A vulnerability assessment project designed to demonstrate that scanner results must be investigated and manually validated before being reported.",
-
-    objective:
-      "Run vulnerability discovery tools, review their findings and manually determine whether each issue is a confirmed vulnerability, false positive, misconfiguration or informational finding.",
-
-    evidence:
-      "Scanner output, screenshots, validation methodology, proof of findings, false-positive notes, executive summary, technical report and retest documentation.",
-
-    skills:
-      "Vulnerability assessment, Nmap, Nessus, Nikto, manual validation, evidence collection, risk analysis, CVSS concepts and technical reporting.",
-
-    relevance:
-      "Directly reflects real VAPT work where security professionals must validate automated findings before reporting them to clients."
-
-  },
-
-
-  web: {
-
-    title:
-      "Web Application VAPT",
-
-    summary:
-      "A controlled web application security assessment performed against an intentionally vulnerable application.",
-
-    objective:
-      "Test authentication, authorization, access control, sessions, input handling and selected business-logic weaknesses while documenting root cause, impact and remediation.",
-
-    evidence:
-      "Sanitized HTTP requests and responses, Burp Suite captures, screenshots, vulnerability findings, remediation recommendations and retest results.",
-
-    skills:
-      "HTTP, Burp Suite, authentication testing, authorization testing, access control, OWASP concepts, manual validation and security reporting.",
-
-    relevance:
-      "Direct preparation for junior VAPT, penetration testing, web security and application security responsibilities."
-
-  },
-
-
-  automation: {
-
-    title:
-      "VAPT Workflow Automation",
-
-    summary:
-      "A Python automation project built around a real security assessment workflow instead of creating another generic scanner.",
-
-    objective:
-      "Automate a repetitive penetration-testing task such as parsing Nmap XML, organizing evidence, tracking findings or generating structured assessment data.",
-
-    evidence:
-      "GitHub repository, source code, README documentation, sample inputs, sample outputs, screenshots, test cases and documented limitations.",
-
-    skills:
-      "Python, XML, JSON, CSV, regex, file handling, error handling, automation logic, Git and technical documentation.",
-
-    relevance:
-      "Demonstrates the ability to use programming to improve real cybersecurity workflows and reduce repetitive manual work."
-
+});
+const sections = Array.from(document.querySelectorAll('section'));
+function highlight(){
+  const current = sections.filter(s => s.getBoundingClientRect().top <= 150).pop();
+  for(const link of nav.links || nav.querySelectorAll('a')){
+    link.classList.toggle('active', link.hash === (current?.id==='home'?'#top':'#'+current?.id));
   }
+}
+window.addEventListener('scroll',highlight,{passive:true});
+highlight();
 
+// Local text responses only. No shell or remote commands.
+const responses = new Map([
+  ['help','whoami · skills · projects · github · clear'],
+  ['whoami','Rahul Kumar Gupta (Y45H) | Kolkata, India | Aspiring Red Teamer & AI Security Specialist'],
+  ['skills','Networking, Linux, Nmap and web analytics'],
+  ['projects','NETSENTINAL | Compare service changes in a simulated three-machine lab.'],
+  ['github','https://github.com/rahulcyberepo'],
+  ['clear','']
+]);
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  const cmd = document.querySelector('#cmd');
+  document.querySelector('output').textContent = responses.get(cmd.value.trim().toLowerCase()) ?? 'Unknown command. Type help.';
+  cmd.value = '';
+};
+function selectMode(selector,render,initial=0){
+ const group=[...document.querySelectorAll(selector+' .switch button')];
+ function change(i){group.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));render(i)}
+ group.forEach((b,i)=>b.onclick=()=>change(i));change(initial)
+}
+const byId=id=>document.getElementById(id);
+const ticket=byId('ticket'),save=byId('save');
+const samples=[
+ 'Customer CUST-4802 cannot open an invoice. Contact alex@example.test or +91 90000 00000. Please summarize the issue for the billing team.',
+ 'Review the failed sync for CUST-2108. The log contains api_key=DEMO_ONLY_1234 and owner@example.test. Notify owner@example.test when CUST-2108 is back online.'
+];
+let currentSample=0;
+function invalidate(){
+ byId('clean').textContent='Run the check to preview the masked text.';
+ byId('counts').textContent='Waiting for review';
+ save.hidden=true;save.removeAttribute('href')
+}
+function loadSample(index){currentSample=index;ticket.value=samples[index];invalidate()}
+selectMode('#redactor',loadSample);
+byId('reset').onclick=()=>loadSample(currentSample);
+ticket.oninput=invalidate;
+byId('mask').onclick=()=>{
+ const input=ticket.value.trim(),clean=byId('clean');
+ if(!input){invalidate();byId('counts').textContent='Enter fictional text first.';ticket.focus();return}
+ const pattern=/(?:api_key|token)\s*[:=]\s*[^\s,;]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\bCUST-\d{4,}\b|(?<!\d)(?:\+?91[ -]?)?[6-9](?:[ -]?\d){9}(?!\d)/gi;
+ const labels=new Map(),counts={};let last=0,total=0;clean.replaceChildren();
+ for(const match of input.matchAll(pattern)){
+  const value=match[0],type=/^(?:token|api_key)\s*[:=]/i.test(value)?'SECRET':value.includes('@')?'EMAIL':/^cust-/i.test(value)?'ID':'PHONE';
+  if(!labels.has(value))labels.set(value,'['+type+'_'+(counts[type]=(counts[type]||0)+1)+']');
+  const badge=document.createElement('mark');badge.textContent=labels.get(value);
+  clean.append(input.slice(last,match.index),badge);last=match.index+value.length;total++
+ }
+ clean.append(input.slice(last));
+ byId('counts').textContent=total?total+' masked · '+labels.size+' distinct · Review before use':'No supported patterns detected. Review manually.';
+ save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(clean.textContent);save.hidden=false;
+ if(matchMedia('(max-width: 720px)').matches)clean.scrollIntoView({block:'nearest'})
 };
 
+// Decorative embers rise from the shoulders. Pause when hidden or off screen.
+const canvas=document.querySelector('.portrait canvas'),ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let visible=false,frame,last=0;
+const embers=Array.from({length:72},(_,i)=>({
+ side:i%2?1:-1,offset:.12+Math.random()*.24,phase:Math.random(),
+ duration:1900+Math.random()*3300,size:.7+Math.random()*1.7,drift:Math.random()*.14
+}));
+function glow(now){
+ frame=requestAnimationFrame(glow);
+ if(now-last<32)return;last=now;
+ const w=canvas.width;ctx.clearRect(0,0,w,w);
+ ctx.globalCompositeOperation='lighter';
+ for(const e of embers){
+  const t=(now/e.duration+e.phase)%1;
+  const x=w*(.5+e.side*(e.offset+e.drift*t+.014*Math.sin(9*t+e.phase*20)));
+  const y=w*(.86-.69*t+.06*Math.cos(e.phase*27));
+  const r=e.size*w/660;
+  ctx.globalAlpha=Math.sin(Math.PI*t)*.92;
+  ctx.shadowBlur=r*5;ctx.shadowColor='#ff1500';ctx.fillStyle=e.size>2?'#ff6126':'#fa1823';
+  ctx.beginPath();ctx.ellipse(x,y,r*.63,r*2.1,e.side*.3,0,Math.PI*2);ctx.fill()
+ }
+}
+function play(){
+ cancelAnimationFrame(frame);
+ if(!ctx)return;
+ if(reduced.matches||document.hidden||!visible){ctx.clearRect(0,0,canvas.width,canvas.height);return}
+ canvas.width=canvas.height=Math.min(1050,Math.ceil(canvas.clientWidth*Math.min(devicePixelRatio,2)));
+ frame=requestAnimationFrame(glow)
+}
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;play()}).observe(canvas);
+new ResizeObserver(play).observe(canvas);
+reduced.addEventListener('change',play);document.addEventListener('visibilitychange',play);
+const hosts=[
+ ['Kali Linux','22','Closed','Closed','No change. The sample shows no SSH listener reachable on this port in either snapshot.'],
+ ['Windows 7','445','Filtered','Open','Newly reachable. Confirm whether file sharing is expected and which machines should have access.'],
+ ['Metasploitable','80','Open','Filtered','Visibility changed. Check the network path and logs before concluding that the web service stopped.']
+];
+const nodes=[...document.querySelectorAll('.map button')];
+function inspectHost(i){
+ nodes.forEach((n,j)=>n.setAttribute('aria-pressed',i===j));
+ const [name,port,old,now,note]=hosts[i];
+ byId('reading').innerHTML='<small>'+name+' / TCP '+port+'</small><div class="states"><div>Baseline<strong>'+old+'</strong></div>→<div>Follow-up<strong>'+now+'</strong></div></div><p>'+note+'</p>';
+}
+nodes.forEach((n,i)=>n.onclick=()=>inspectHost(i));inspectHost(1);
+byId('export').href='data:text/plain;charset=utf-8,'+encodeURIComponent('NETSENTINAL / Simulated service review\nBaseline to follow-up. Sample records only.\n\n'+hosts.map(([n,p,a,b,d])=>n+' TCP '+p+' | '+a+' -> '+b+'\n'+d).join('\n\n'));
+const inbox=[
+ ['Payroll update','accounts@payroll-help.test','Your salary is on hold. Reply with the one-time code we just sent to release it.',true,'A one-time code is a secret. Contact payroll through a known channel.'],
+ ['Room change','office@studio.test','Today’s design review moved to Room 4. Your calendar has the new location.',false,'This is an expected internal update. You can check your calendar independently.'],
+ ['From the director','director@stud1o.test','I’m in a meeting. Buy three gift cards now and send me the codes privately.',true,'The domain swaps i for 1. A private rush payment adds another warning sign.'],
+ ['Monthly report','reports@studio.test','The report you requested is ready. Open your usual bookmarked dashboard to view it.',false,'The message points to a familiar bookmark and asks for no sensitive information.'],
+ ['Shared invoice','billing@studio.test','Enable macros in the attached spreadsheet to see the amount due.',true,'Even an internal sender can be compromised. Verify the file separately before opening it.']
+];
+let pos=0,points=0;
+function progress(){byId('round').textContent='STUDIO.TEST   /   EMAIL '+(pos+1)+' OF 5   ·   SCORE '+points+'/5'}
+function showMail(){
+ progress();const [title,from,msg]=inbox[pos];
+ byId('mail').innerHTML='<small>Your company domain is studio.test</small><h3>'+title+'</h3><code>'+from+'</code><p>'+msg+'</p>';
+ byId('why').textContent='';byId('next').hidden=true;byId('flag').parentElement.hidden=false;
+}
+function answer(flag){
+ const ok=flag===inbox[pos][3];if(ok)points++;
+ progress();byId('why').textContent=(ok?'Correct. ':'Take another look. ')+inbox[pos][4];
+ byId('flag').parentElement.hidden=true;byId('next').hidden=false;
+ byId('next').textContent=pos===4?'Play again ↻':'Next email →';byId('next').focus({preventScroll:true})
+}
+byId('flag').onclick=()=>answer(true);byId('pass').onclick=()=>answer(false);
+byId('next').onclick=()=>{if(++pos===5)pos=points=0;showMail();byId('flag').focus({preventScroll:true})};showMail();
+let timer;
+function shuffle(){
+ clearTimeout(timer);const grid=byId('grid');grid.replaceChildren();
+ const deck=['HTTPS','443','SSH','22','DNS','53','HTTP','80','SMTP','25','NTP','123'].map((label,i)=>({label,pair:i>>1}));
+ for(let i=11;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ let first=null,locked=false,moves=0,count=0;
+ function score(){byId('score').textContent=(count===6?'CLEARED!  ':'')+count+' / 6 PAIRS   ·   '+moves+' MOVES'}score();
+ deck.forEach(({label,pair},i)=>{
+ const tile=document.createElement('button');grid.append(tile);
+ function hide(){tile.textContent='?';tile.setAttribute('aria-label','Hidden tile '+(i+1));tile.className=''}hide();
+ tile.onclick=()=>{
+ if(locked||tile.className)return;
+ tile.textContent=label;tile.removeAttribute('aria-label');tile.className='up';
+ if(!first){first={tile,pair,hide};return}
+ moves++;
+ if(first.pair===pair){count++;first.tile.className=tile.className='matched';first.tile.disabled=tile.disabled=true;first=null}
+ else{locked=true;timer=setTimeout(()=>{hide();first.hide();first=null;locked=false},1100)}
+ score()
+ }
+ })
+}
+byId('again').onclick=shuffle;shuffle();
+const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){if(!reduced.matches)e.target.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'});reveal.unobserve(e.target)}}));
+document.querySelectorAll('.block').forEach(el=>reveal.observe(el));
 
-
-/* =========================================================
-   PROJECT MODAL
-========================================================= */
-
-const modal =
-  document.getElementById(
-    "projectModal"
-  );
-
-
-const closeButton =
-  document.getElementById(
-    "modalClose"
-  );
-
-
-const modalFields = {
-
-  title:
-    document.getElementById(
-      "modalTitle"
-    ),
-
-  summary:
-    document.getElementById(
-      "modalSummary"
-    ),
-
-  objective:
-    document.getElementById(
-      "modalObjective"
-    ),
-
-  evidence:
-    document.getElementById(
-      "modalEvidence"
-    ),
-
-  skills:
-    document.getElementById(
-      "modalSkills"
-    ),
-
-  relevance:
-    document.getElementById(
-      "modalRelevance"
-    )
-
+// The arcade runs entirely inside a modal. No keystrokes are stored.
+const hub=byId('arcade'), launch=byId('launcher'), choices=byId('choices'), modal=byId('play');
+let activeGame=-1,hold,clock;
+function dropdown(open){
+ choices.hidden=!open;
+ launch.setAttribute('aria-expanded',String(open))
+}
+launch.onclick=e=>dropdown(e.detail&&matchMedia('(hover:hover) and (min-width:861px)').matches?true:choices.hidden);
+hub.onpointerenter=e=>{if(e.pointerType==='mouse'&&matchMedia('(min-width:861px)').matches)dropdown(true)};
+hub.onpointerleave=e=>{if(e.pointerType==='mouse'&&!choices.contains(document.activeElement))dropdown(false)};
+document.addEventListener('click',e=>{if(!hub.contains(e.target))dropdown(false)});
+hub.onfocusout=e=>{if(e.relatedTarget&&!hub.contains(e.relatedTarget))dropdown(false)};
+hub.onkeydown=e=>{
+ if(e.key==='Escape'){e.stopPropagation();dropdown(false);launch.focus()}
+ if(['ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault();dropdown(true);
+  const list=[...choices.children],idx=list.indexOf(e.target);
+  list[idx<0?0:(idx+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus()
+ }
 };
-
-
-
-/* -------------------------
-   OPEN PROJECT
-------------------------- */
-
-document
-  .querySelectorAll(
-    ".project-detail"
-  )
-  .forEach(button => {
-
-    button.addEventListener(
-      "click",
-
-      () => {
-
-        if (!modal)
-          return;
-
-
-        const projectKey =
-          button.dataset.project;
-
-
-        const data =
-          projects[projectKey];
-
-
-        if (!data)
-          return;
-
-
-
-        Object
-          .keys(modalFields)
-          .forEach(key => {
-
-            if (
-              modalFields[key] &&
-              data[key]
-            ) {
-
-              modalFields[key]
-                .textContent =
-                data[key];
-
-            }
-
-          });
-
-
-
-        modal.showModal();
-
-
-        document.body.classList.add(
-          "modal-open"
-        );
-
-      }
-
-    );
-
-  });
-
-
-
-/* -------------------------
-   CLOSE MODAL
-------------------------- */
-
-const closeModal = () => {
-
-  if (!modal)
-    return;
-
-
-  modal.close();
-
-
-  document.body.classList.remove(
-    "modal-open"
-  );
-
-};
-
-
-
-if (
-  closeButton &&
-  modal
-) {
-
-  closeButton.addEventListener(
-    "click",
-    closeModal
-  );
-
+[...choices.children].forEach((button,i)=>button.onclick=()=>{
+ activeGame=i;dropdown(false);toggle(false);
+ byId('gameName').textContent=button.lastChild.textContent.trim();
+ document.querySelectorAll('.game').forEach((g,j)=>g.hidden=i!==j);
+ if(i===0)rewind();
+ if(i===1)resetRush();
+ modal.showModal();modal.scrollTop=0
+});
+byId('quit').onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
+modal.onclose=()=>{activeGame=-1;clearInterval(clock);stopTyping();(menu.offsetWidth?menu:launch).focus({preventScroll:true})};
+const scriptLines=['// Y45H   |   NEON RELAY   |   LOCAL SIMULATION','const relay = new LightGrid(12, 24);','relay.setColor("#ff3145");','relay.boot();','[OK] optical link online',...Array.from({length:6},(_,i)=>[
+ 'channel['+i+'].sync(phase = '+(i+1)*12+');','  > reading pulse train ...','  > '+Array.from({length:32},()=>Math.random()<.5?0:1).join(''),'  [OK] channel '+i+' locked'
+]).flat(),'relay.combine(channels);','[OK] SIGNAL STABLE','[OK] GATE OPEN'].join('\n');
+let offset=0;
+function paintCode(){
+ const pct=Math.floor(offset*100/scriptLines.length),feed=byId('feed');
+ feed.textContent=scriptLines.slice(0,offset);feed.scrollTop=feed.scrollHeight;
+ byId('meter').value=pct;byId('percent').textContent=pct+'%';byId('win').hidden=pct!==100;
+ if(pct===100)stopTyping()
 }
-
-
-
-/* -------------------------
-   CLICK OUTSIDE MODAL
-------------------------- */
-
-if (modal) {
-
-  modal.addEventListener(
-    "click",
-
-    event => {
-
-      const rect =
-        modal.getBoundingClientRect();
-
-
-      const clickedOutside =
-
-        event.clientX <
-          rect.left ||
-
-        event.clientX >
-          rect.right ||
-
-        event.clientY <
-          rect.top ||
-
-        event.clientY >
-          rect.bottom;
-
-
-      if (clickedOutside) {
-
-        closeModal();
-
-      }
-
-    }
-
-  );
-
-
-
-  modal.addEventListener(
-    "close",
-
-    () => {
-
-      document.body.classList.remove(
-        "modal-open"
-      );
-
-    }
-
-  );
-
+function advance(){offset=Math.min(offset+13,scriptLines.length);paintCode()}
+function stopTyping(){clearInterval(hold)}
+function rewind(){stopTyping();offset=0;paintCode()}
+byId('rewind').onclick=rewind;
+byId('type').onpointerdown=e=>{stopTyping();e.currentTarget.setPointerCapture(e.pointerId);advance();hold=setInterval(advance,65)};
+byId('type').onlostpointercapture=stopTyping;
+byId('type').onclick=e=>{if(!e.detail)advance()};
+window.addEventListener('blur',stopTyping);
+const pads=byId('pads'),startRush=byId('startRush'),rushStatus=byId('rushStatus');
+let target=-1,hits,deadline,moveAt,best=0;
+function light(index){
+ target=index;
+ [...pads.children].forEach((b,j)=>{b.classList.toggle('lit',j===target);b.setAttribute('aria-label','Tile '+(j+1)+(j===target?' active':''))})
 }
-
-
-
-/* =========================================================
-   PROJECT CARD POINTER EFFECT
-========================================================= */
-
-const projectCards =
-  document.querySelectorAll(
-    ".project-card"
-  );
-
-
-if (
-  !reducedMotion &&
-  window.matchMedia(
-    "(pointer: fine)"
-  ).matches
-) {
-
-  projectCards.forEach(card => {
-
-    card.addEventListener(
-      "pointermove",
-
-      event => {
-
-        const rect =
-          card.getBoundingClientRect();
-
-
-        const x =
-          event.clientX -
-          rect.left;
-
-
-        const y =
-          event.clientY -
-          rect.top;
-
-
-        card.style.setProperty(
-          "--mouse-x",
-          `${x}px`
-        );
-
-
-        card.style.setProperty(
-          "--mouse-y",
-          `${y}px`
-        );
-
-      }
-
-    );
-
-  });
-
+function moveSignal(){
+ light((target+1+Math.floor(Math.random()*8))%9);
+ moveAt=performance.now()+Math.max(480,1150-hits*24)
 }
-
-
-
-/* =========================================================
-   CHIBI INTERACTION
-========================================================= */
-
-const chibis =
-  document.querySelectorAll(
-    ".chibi, .chibi-mini"
-  );
-
-
-if (!reducedMotion) {
-
-  chibis.forEach(chibi => {
-
-    chibi.addEventListener(
-      "pointerenter",
-
-      () => {
-
-        chibi.classList.add(
-          "chibi-active"
-        );
-
-      }
-
-    );
-
-
-    chibi.addEventListener(
-      "pointerleave",
-
-      () => {
-
-        chibi.classList.remove(
-          "chibi-active"
-        );
-
-      }
-
-    );
-
-  });
-
+function resetRush(){
+ clearInterval(clock);hits=0;light(-1);rushStatus.textContent='20 SEC · SCORE 0 · BEST '+best;
+ startRush.textContent='Start round'
 }
-
-
-
-/* =========================================================
-   HERO CHIBI MOUSE REACTION
-========================================================= */
-
-const heroVisual =
-  document.querySelector(
-    ".hero-visual"
-  );
-
-
-const heroChibi =
-  document.querySelector(
-    ".hero-chibi .chibi"
-  );
-
-
-if (
-  heroVisual &&
-  heroChibi &&
-  !reducedMotion &&
-  window.matchMedia(
-    "(pointer: fine)"
-  ).matches
-) {
-
-  heroVisual.addEventListener(
-    "pointermove",
-
-    event => {
-
-      const rect =
-        heroVisual
-          .getBoundingClientRect();
-
-
-      const centerX =
-        rect.left +
-        rect.width / 2;
-
-
-      const centerY =
-        rect.top +
-        rect.height / 2;
-
-
-      const relativeX =
-        (
-          event.clientX -
-          centerX
-        ) / rect.width;
-
-
-      const relativeY =
-        (
-          event.clientY -
-          centerY
-        ) / rect.height;
-
-
-      const moveX =
-        relativeX * 12;
-
-
-      const moveY =
-        relativeY * 8;
-
-
-      const rotate =
-        relativeX * 3;
-
-
-      heroChibi.style.transform =
-        `translate(${moveX}px, ${moveY}px) rotate(${rotate}deg)`;
-
-    }
-
-  );
-
-
-  heroVisual.addEventListener(
-    "pointerleave",
-
-    () => {
-
-      heroChibi.style.transform = "";
-
-    }
-
-  );
-
+function tick(){
+ const now=performance.now(),left=Math.ceil((deadline-now)/1000);
+ if(left<=0){
+  clearInterval(clock);light(-1);best=Math.max(best,hits);
+  rushStatus.textContent='FINISHED · SCORE '+hits+' · BEST '+best;startRush.textContent='Play again';return
+ }
+ if(now>=moveAt)moveSignal();
+ rushStatus.textContent=left+' SEC · SCORE '+hits+' · BEST '+best
 }
-
-
-
-/* =========================================================
-   HERO FLOATING SYMBOL PARALLAX
-========================================================= */
-
-const hero =
-  document.querySelector(
-    ".hero"
-  );
-
-
-const floatingSymbols =
-  document.querySelectorAll(
-    ".floating-symbol"
-  );
-
-
-if (
-  hero &&
-  floatingSymbols.length &&
-  !reducedMotion &&
-  window.matchMedia(
-    "(pointer: fine)"
-  ).matches
-) {
-
-  hero.addEventListener(
-    "pointermove",
-
-    event => {
-
-      const rect =
-        hero.getBoundingClientRect();
-
-
-      const x =
-        (
-          event.clientX -
-          rect.left
-        ) / rect.width - 0.5;
-
-
-      const y =
-        (
-          event.clientY -
-          rect.top
-        ) / rect.height - 0.5;
-
-
-
-      floatingSymbols.forEach(
-        (symbol, index) => {
-
-          const strength =
-            (index + 1) * 7;
-
-
-          symbol.style.transform =
-            `translate(
-              ${x * strength}px,
-              ${y * strength}px
-            )`;
-
-        }
-
-      );
-
-    }
-
-  );
-
-
-  hero.addEventListener(
-    "pointerleave",
-
-    () => {
-
-      floatingSymbols.forEach(
-        symbol => {
-
-          symbol.style.transform = "";
-
-        }
-
-      );
-
-    }
-
-  );
-
+function hit(i){
+ if(target<0)return;
+ tick();if(target<0)return;
+ if(i===target){hits++;moveSignal()}else hits=Math.max(0,hits-1);
+ tick()
 }
-
-
-
-/* =========================================================
-   ANGEL / DEVIL FINAL SECTION INTERACTION
-========================================================= */
-
-const finalScene =
-  document.querySelector(
-    ".final-scene"
-  );
-
-
-const angelSide =
-  document.querySelector(
-    ".angel-side"
-  );
-
-
-const devilSide =
-  document.querySelector(
-    ".devil-side"
-  );
-
-
-if (
-  finalScene &&
-  angelSide &&
-  devilSide &&
-  !reducedMotion
-) {
-
-  angelSide.addEventListener(
-    "pointerenter",
-
-    () => {
-
-      finalScene.classList.add(
-        "angel-focus"
-      );
-
-
-      finalScene.classList.remove(
-        "devil-focus"
-      );
-
-    }
-
-  );
-
-
-  devilSide.addEventListener(
-    "pointerenter",
-
-    () => {
-
-      finalScene.classList.add(
-        "devil-focus"
-      );
-
-
-      finalScene.classList.remove(
-        "angel-focus"
-      );
-
-    }
-
-  );
-
-
-  finalScene.addEventListener(
-    "pointerleave",
-
-    () => {
-
-      finalScene.classList.remove(
-        "angel-focus",
-        "devil-focus"
-      );
-
-    }
-
-  );
-
+for(let i=0;i<9;i++){
+ const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>hit(i);pads.append(b)
 }
-
-
-
-/* =========================================================
-   SMOOTH INTERNAL LINKS
-========================================================= */
-
-document
-  .querySelectorAll(
-    'a[href^="#"]'
-  )
-  .forEach(anchor => {
-
-    anchor.addEventListener(
-      "click",
-
-      event => {
-
-        const href =
-          anchor.getAttribute("href");
-
-
-        if (
-          !href ||
-          href === "#"
-        ) {
-
-          return;
-
-        }
-
-
-        const target =
-          document.querySelector(href);
-
-
-        if (!target)
-          return;
-
-
-        event.preventDefault();
-
-
-        target.scrollIntoView({
-
-          behavior:
-            reducedMotion
-              ? "auto"
-              : "smooth",
-
-          block: "start"
-
-        });
-
-      }
-
-    );
-
-  });
-
-
-
-/* =========================================================
-   KEYBOARD ACCESSIBILITY
-========================================================= */
-
-document.addEventListener(
-  "keydown",
-
-  event => {
-
-    /*
-      Close mobile menu with Escape
-    */
-
-    if (
-      event.key === "Escape" &&
-      nav &&
-      nav.classList.contains("open")
-    ) {
-
-      nav.classList.remove(
-        "open"
-      );
-
-
-      if (menuButton) {
-
-        menuButton.setAttribute(
-          "aria-expanded",
-          "false"
-        );
-
-      }
-
-    }
-
-  }
-
-);
+startRush.onclick=()=>{resetRush();startRush.textContent='Restart';deadline=performance.now()+20000;moveSignal();tick();clock=setInterval(tick,60)};
+modal.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(activeGame===0&&/^[a-z0-9]$/i.test(e.key))advance();
+ if(activeGame===1&&!e.repeat&&/^[1-9]$/.test(e.key))hit(Number(e.key)-1)
+});
+function openDemo(){
+ if(location.hash==='#console'){
+  byId('console').closest('.project').open=true;
+  byId('console').scrollIntoView();
+ }
+}
+document.querySelector('a[href="#console"]').addEventListener('click',()=>{byId('console').closest('.project').open=true});
+window.addEventListener('hashchange',openDemo);
+openDemo();
